@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fever Scan Pro — Enhanced Edition</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --secondary: #7c3aed;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --success: #059669;
+      --dark: #0f172a;
+      --light: #f8fafc;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0b1220 0%, #1e293b 100%);
+      color: #e5e7eb;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      padding: 1.5rem;
+      text-align: center;
+      color: white;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+    
+    .header-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      display: grid;
+      gap: 2rem;
+      grid-template-columns: 1fr 1fr;
+    }
+    
+    @media (max-width: 768px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    .card {
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      border: 1px solid #334155;
+    }
+    
+    .card h2 {
+      color: #7dd3fc;
+      margin-bottom: 1rem;
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    
+    @media (max-width: 480px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    .form-group {
+      margin-bottom: 1rem;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+    
+    input, select {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      background: #334155;
+      color: white;
+      font-size: 1rem;
+      transition: all 0.3s;
+    }
+    
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    
+    .btn {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3);
+    }
+    
+    .btn-danger {
+      background: linear-gradient(135deg, var(--danger), #b91c1c);
+    }
+    
+    .btn-success {
+      background: linear-gradient(135deg, var(--success), #047857);
+    }
+    
+    .result-card {
+      background: linear-gradient(135deg, #1e293b, #334155);
+      border-left: 4px solid var(--primary);
+    }
+    
+    .prediction-display {
+      font-size: 1.75rem;
+      font-weight: bold;
+      color: #7dd3fc;
+      margin-bottom: 0.5rem;
+    }
+    
+    .confidence {
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    
+    .risk-high { color: var(--danger); }
+    .risk-medium { color: var(--warning); }
+    .risk-low { color: var(--success); }
+    
+    .action-plan {
+      background: rgba(220, 38, 38, 0.1);
+      border: 1px solid var(--danger);
+      border-radius: 8px;
+      padding: 1rem;
+      margin: 1rem 0;
+    }
+    
+    .probability-chart {
+      margin-top: 1rem;
+      background: #0f172a;
+      border-radius: 8px;
+      padding: 1rem;
+    }
+    
+    .contributions {
+      display: grid;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+    
+    .contribution-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.5rem;
+      background: #334155;
+      border-radius: 6px;
+      border-left: 4px solid var(--primary);
+    }
+    
+    .contribution-positive {
+      border-left-color: var(--success);
+    }
+    
+    .contribution-negative {
+      border-left-color: var(--danger);
+    }
+    
+    .chat-container {
+      display: flex;
+      flex-direction: column;
+      height: 300px;
+    }
+    
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem;
+      background: #0f172a;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+    }
+    
+    .message {
+      margin-bottom: 1rem;
+      padding: 0.75rem;
+      border-radius: 8px;
+      max-width: 80%;
+    }
+    
+    .message.user {
+      background: var(--primary);
+      margin-left: auto;
+      border-bottom-right-radius: 4px;
+    }
+    
+    .message.bot {
+      background: #334155;
+      margin-right: auto;
+      border-bottom-left-radius: 4px;
+    }
+    
+    .chat-input {
+      display: flex;
+      gap: 0.5rem;
+    }
+    
+    .chat-input input {
+      flex: 1;
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+    
+    th, td {
+      padding: 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid #334155;
+    }
+    
+    th {
+      background: #334155;
+      font-weight: 600;
+    }
+    
+    .status-connected {
+      background: var(--success);
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+    
+    .status-disconnected {
+      background: var(--danger);
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+    
+    .tab-container {
+      margin-top: 1rem;
+    }
+    
+    .tabs {
+      display: flex;
+      background: #334155;
+      border-radius: 8px;
+      padding: 0.25rem;
+      margin-bottom: 1rem;
+    }
+    
+    .tab {
+      flex: 1;
+      padding: 0.75rem;
+      text-align: center;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: all 0.3s;
+    }
+    
+    .tab.active {
+      background: var(--primary);
+    }
+    
+    .tab-content {
+      display: none;
+    }
+    
+    .tab-content.active {
+      display: block;
+    }
+    
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 2rem;
+    }
+    
+    .spinner {
+      border: 4px solid #334155;
+      border-top: 4px solid var(--primary);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 1rem;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <h1>🩺 Fever Scan Pro — Enhanced Edition</h1>
+      <div id="connectionStatus" class="status-disconnected">Disconnected</div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Input Section -->
+    <div class="card">
+      <h2>📋 Patient Information</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Patient Name</label>
+          <input type="text" id="patient_name" placeholder="Enter patient name">
+        </div>
+        <div class="form-group">
+          <label>Doctor Name</label>
+          <input type="text" id="doctor_name" placeholder="Enter doctor name">
+        </div>
+      </div>
+
+      <h2 style="margin-top: 1.5rem;">🌡️ Symptoms & Vitals</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Fever Duration (days)</label>
+          <input type="number" id="fever_duration" value="3" min="1" max="30">
+        </div>
+        <div class="form-group">
+          <label>Temperature (°C)</label>
+          <input type="number" id="temp" value="38.5" step="0.1" min="35" max="42">
+        </div>
+        <div class="form-group">
+          <label>Headache</label>
+          <select id="headache">
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Chills</label>
+          <select id="chills">
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Body Pain</label>
+          <select id="body_pain">
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Recent Travel</label>
+          <select id="travel">
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Platelet Count</label>
+          <input type="number" id="platelet_count" value="250000">
+        </div>
+        <div class="form-group">
+          <label>Cough</label>
+          <select id="cough">
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Fatigue</label>
+          <select id="fatigue">
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Skin Rash</label>
+          <select id="rash">
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Joint Pain</label>
+          <select id="joint_pain">
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Vomiting</label>
+          <select id="vomiting">
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Diarrhea</label>
+          <select id="diarrhea">
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn" onclick="predict()" style="width: 100%; margin-top: 1rem;">
+        🔍 Analyze with AI
+      </button>
+
+      <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p>AI is analyzing symptoms...</p>
+      </div>
+    </div>
+
+    <!-- Results Section -->
+    <div class="card">
+      <h2>🎯 Diagnosis Results</h2>
+      <div id="result">
+        <div style="text-align: center; padding: 2rem; color: #94a3b8;">
+          <h3>Enter symptoms and click "Analyze with AI"</h3>
+          <p>AI-powered diagnosis will appear here</p>
+        </div>
+      </div>
+
+      <div class="tab-container">
+        <div class="tabs">
+          <div class="tab active" onclick="switchTab('probabilities')">Probabilities</div>
+          <div class="tab" onclick="switchTab('factors')">Key Factors</div>
+          <div class="tab" onclick="switchTab('details')">Details</div>
+        </div>
+
+        <div id="probabilitiesTab" class="tab-content active">
+          <div class="probability-chart">
+            <canvas id="probabilityChart" width="400" height="200"></canvas>
+          </div>
+        </div>
+
+        <div id="factorsTab" class="tab-content">
+          <div id="explain" class="contributions"></div>
+        </div>
+
+        <div id="detailsTab" class="tab-content">
+          <div id="actionPlan"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat Section -->
+    <div class="card">
+      <h2>💬 Medical Assistant</h2>
+      <div class="chat-container">
+        <div class="chat-messages" id="chat"></div>
+        <div class="chat-input">
+          <input type="text" id="chat_input" placeholder="Ask about diagnosis, treatment, or symptoms...">
+          <button class="btn" onclick="sendChat()">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dashboard Section -->
+    <div class="card">
+      <h2>📊 Doctor Dashboard</h2>
+      <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+        <button class="btn btn-success" onclick="renderCases()">🔄 Refresh Cases</button>
+        <button class="btn btn-danger" onclick="clearCases()">🗑️ Clear All</button>
+        <button class="btn" onclick="exportCases()">📥 Export Data</button>
+      </div>
+      <div style="overflow-x: auto;">
+        <table id="case_table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Patient</th>
+              <th>Prediction</th>
+              <th>Confidence</th>
+              <th>Risk</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = 'http://localhost:5000/api';
+    let probabilityChart = null;
+
+    // Check API connection
+    async function checkConnection() {
+      try {
+        const response = await fetch(`${API_BASE}/health`);
+        const data = await response.json();
+        document.getElementById('connectionStatus').className = 'status-connected';
+        document.getElementById('connectionStatus').textContent = 'Connected';
+        return true;
+      } catch (error) {
+        document.getElementById('connectionStatus').className = 'status-disconnected';
+        document.getElementById('connectionStatus').textContent = 'Disconnected';
+        return false;
+      }
+    }
+
+    // Switch tabs
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+      
+      event.target.classList.add('active');
+      document.getElementById(tabName + 'Tab').classList.add('active');
+    }
+
+    // Main prediction function
+    async function predict() {
+      const loading = document.getElementById('loading');
+      const btn = event.target;
+      
+      if (!await checkConnection()) {
+        alert('❌ Cannot connect to server. Please make sure the backend is running on localhost:5000');
+        return;
+      }
+
+      // Show loading
+      loading.style.display = 'block';
+      btn.disabled = true;
+
+      try {
+        const symptoms = {
+          fever_duration: parseFloat(document.getElementById('fever_duration').value),
+          temp: parseFloat(document.getElementById('temp').value),
+          headache: parseInt(document.getElementById('headache').value),
+          chills: parseInt(document.getElementById('chills').value),
+          body_pain: parseInt(document.getElementById('body_pain').value),
+          travel: parseInt(document.getElementById('travel').value),
+          platelet_count: parseInt(document.getElementById('platelet_count').value),
+          cough: parseInt(document.getElementById('cough').value),
+          fatigue: parseInt(document.getElementById('fatigue').value),
+          rash: parseInt(document.getElementById('rash').value),
+          joint_pain: parseInt(document.getElementById('joint_pain').value),
+          vomiting: parseInt(document.getElementById('vomiting').value),
+          diarrhea: parseInt(document.getElementById('diarrhea').value)
+        };
+
+        const requestData = {
+          patient_name: document.getElementById('patient_name').value,
+          doctor_name: document.getElementById('doctor_name').value,
+          symptoms: symptoms
+        };
+
+        const response = await fetch(`${API_BASE}/predict`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(requestData)
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          displayResults(result);
+          updateProbabilityChart(result.probabilities);
+          updateContributions(result.contributions);
+          updateActionPlan(result.action_plan, result.risk_level);
+        } else {
+          throw new Error(result.error);
+        }
+
+      } catch (error) {
+        console.error('Prediction error:', error);
+        alert('Error: ' + error.message);
+      } finally {
+        loading.style.display = 'none';
+        btn.disabled = false;
+      }
+    }
+
+    // Display results
+    function displayResults(result) {
+      const confidencePercent = (result.confidence * 100).toFixed(1);
+      const riskClass = `risk-${result.risk_level.toLowerCase()}`;
+      
+      document.getElementById('result').innerHTML = `
+        <div class="prediction-display">${result.prediction.toUpperCase()}</div>
+        <div class="confidence ${riskClass}">
+          Confidence: ${confidencePercent}% | Risk Level: ${result.risk_level}
+        </div>
+        <div class="action-plan">
+          <strong>🚑 Action Plan:</strong><br>
+          ${result.action_plan}
+        </div>
+      `;
+    }
+
+    // Update probability chart
+    function updateProbabilityChart(probabilities) {
+      const ctx = document.getElementById('probabilityChart').getContext('2d');
+      
+      if (probabilityChart) {
+        probabilityChart.destroy();
+      }
+
+      const diseases = Object.keys(probabilities);
+      const probs = Object.values(probabilities);
+
+      probabilityChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: diseases.map(d => d.charAt(0).toUpperCase() + d.slice(1)),
+          datasets: [{
+            label: 'Probability',
+            data: probs,
+            backgroundColor: diseases.map((d, i) => {
+              const colors = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#06b6d4'];
+              return colors[i % colors.length];
+            }),
+            borderColor: diseases.map((d, i) => {
+              const colors = ['#1d4ed8', '#dc2626', '#047857', '#d97706', '#7c3aed', '#0891b2'];
+              return colors[i % colors.length];
+            }),
+            borderWidth: 2,
+            borderRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return (context.raw * 100).toFixed(1) + '%';
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 1,
+              ticks: {
+                callback: function(value) {
+                  return (value * 100) + '%';
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // Update feature contributions
+    function updateContributions(contributions) {
+      const container = document.getElementById('explain');
+      let html = '<h3>Key Contributing Factors</h3>';
+      
+      Object.entries(contributions)
+        .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
+        .slice(0, 8)
+        .forEach(([feature, value]) => {
+          const contributionClass = value >= 0 ? 'contribution-positive' : 'contribution-negative';
+          const sign = value >= 0 ? '+' : '';
+          html += `
+            <div class="contribution-item ${contributionClass}">
+              <span>${feature.replace('_', ' ').toUpperCase()}</span>
+              <span>${sign}${value.toFixed(3)}</span>
+            </div>
+          `;
+        });
+      
+      container.innerHTML = html;
+    }
+
+    // Update action plan
+    function updateActionPlan(actionPlan, riskLevel) {
+      document.getElementById('actionPlan').innerHTML = `
+        <h3>Detailed Action Plan</h3>
+        <div class="action-plan">
+          ${actionPlan.split('\n').map(line => `<p>${line}</p>`).join('')}
+        </div>
+        <div style="margin-top: 1rem;">
+          <strong>Risk Level:</strong> <span class="risk-${riskLevel.toLowerCase()}">${riskLevel}</span>
+        </div>
+      `;
+    }
+
+    // Chat function
+    async function sendChat() {
+      const input = document.getElementById('chat_input');
+      const message = input.value.trim();
+      
+      if (!message) return;
+      
+      appendChat('You', message);
+      input.value = '';
+      
+      try {
+        const response = await fetch(`${API_BASE}/chat`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ message: message })
+        });
+        
+        const result = await response.json();
+        if (result.success) {
+          appendChat('Medical Assistant', result.response);
+        } else {
+          appendChat('Medical Assistant', 'Sorry, I encountered an error. Please try again.');
+        }
+      } catch (error) {
+        appendChat('Medical Assistant', 'Connection error. Please check if the server is running.');
+      }
+    }
+
+    // Append chat message
+    function appendChat(sender, message) {
+      const chat = document.getElementById('chat');
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `message ${sender.toLowerCase()}`;
+      messageDiv.innerHTML = `<strong>${sender}:</strong> ${message}`;
+      chat.appendChild(messageDiv);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    // Load cases
+    async function renderCases() {
+      try {
+        const response = await fetch(`${API_BASE}/cases`);
+        const result = await response.json();
+        
+        if (result.success) {
+          const tbody = document.querySelector('#case_table tbody');
+          tbody.innerHTML = '';
+          
+          result.cases.slice(0, 10).forEach(case_ => {
+            const time = new Date(case_.timestamp).toLocaleTimeString();
+            const confidence = (case_.confidence * 100).toFixed(1) + '%';
+            const riskClass = `risk-${case_.risk_level.toLowerCase()}`;
+            
+            tbody.innerHTML += `
+              <tr>
+                <td>${time}</td>
+                <td>${case_.patient_name || 'Unknown'}</td>
+                <td>${case_.prediction}</td>
+                <td>${confidence}</td>
+                <td><span class="${riskClass}">${case_.risk_level}</span></td>
+                <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                  ${case_.action_plan.split('.')[0]}.
+                </td>
+              </tr>
+            `;
+          });
+        }
+      } catch (error) {
+        console.error('Error loading cases:', error);
+      }
+    }
+
+    // Clear cases
+    async function clearCases() {
+      if (!confirm('Are you sure you want to clear all cases?')) return;
+      
+      try {
+        const response = await fetch(`${API_BASE}/cases/clear`, {
+          method: 'DELETE'
+        });
+        
+        const result = await response.json();
+        if (result.success) {
+          renderCases();
+          alert('All cases cleared successfully.');
+        }
+      } catch (error) {
+        alert('Error clearing cases.');
+      }
+    }
+
+    // Export cases
+    async function exportCases() {
+      try {
+        const response = await fetch(`${API_BASE}/cases`);
+        const result = await response.json();
+        
+        if (result.success) {
+          const dataStr = JSON.stringify(result.cases, null, 2);
+          const dataBlob = new Blob([dataStr], {type: 'application/json'});
+          
+          const link = document.createElement('a');
+          link.href = URL.createObjectURL(dataBlob);
+          link.download = `fever_cases_${new Date().toISOString().split('T')[0]}.json`;
+          link.click();
+        }
+      } catch (error) {
+        alert('Error exporting cases.');
+      }
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+      checkConnection();
+      renderCases();
+      appendChat('Medical Assistant', 'Hello! I am your medical assistant. I can help you understand fever diagnoses, treatment options, and answer questions about symptoms. How can I assist you today?');
+      
+      // Add enter key support for chat
+      document.getElementById('chat_input').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') sendChat();
+      });
+    });
+  </script>
+</body>
+</html>
